@@ -84,40 +84,8 @@
   const surnameInput = ref('')
   const loginInput = ref('')
 
-  const bdateDayInput = ref('')
-  const bdateMonthInput = ref('')
-  const bdateYearInput = ref('')
-
-  const bdateCorrectYearInput = computed(() => {
-    const year = new Date().getFullYear()
-    return (Math.floor(bdateYearInput.value) === bdateYearInput.value) && (year - bdateYearInput.value < 118) && (year - bdateYearInput.value > 8)
-  })
-
-  const bdateCorrectMonthInput = computed(() => {
-    return (Math.floor(bdateYearInput.value) === bdateYearInput.value) && (bdateMonthInput.value > 0) && (bdateMonthInput.value < 13)
-  })
-
-  const bdateCorrectDayInput = computed(() => {
-    if (bdateDayInput.value <= 0) return false
-
-    if (Math.floor(bdateYearInput.value) !== bdateYearInput.value) return false
-
-    if (bdateMonthInput.value === 2) {
-      return (!(bdateYearInput.value % 4) && (bdateYearInput.value % 100)) ? bdateDayInput.value < 29 : bdateDayInput.value < 30
-    }
-    if ((bdateMonthInput.value % 2 && bdateMonthInput.value < 8) || (!(bdateMonthInput.value % 2) && bdateMonthInput.value > 7)) {
-      return bdateDayInput.value < 32
-    } else {
-      return bdateDayInput.value < 31
-    }
-  })
-
-  const birthdateInput = computed(() => {
-    return `${bdateDayInput.value}/${bdateMonthInput.value}/${bdateYearInput.value}`
-  })
-
   const isCorrectInput = computed(() => {
-    return loginInput.value && emailInput.value && (passwordInput.value.length > (minLengthPassword-1)) && (confirmPasswordInput.value === passwordInput.value) && firstnameInput.value && surnameInput.value && bdateCorrectYearInput.value && bdateCorrectMonthInput.value && bdateCorrectDayInput.value
+    return loginInput.value && emailInput.value && (passwordInput.value.length > (minLengthPassword-1)) && (confirmPasswordInput.value === passwordInput.value) && firstnameInput.value && surnameInput.value
   })
 
   let evaluatePasswordStrength = 0;
@@ -142,7 +110,6 @@
         first_name: firstnameInput.value,
         surname: surnameInput.value,
         login: loginInput.value,
-        birthdate: birthdateInput.value,
         password: passwordInput.value,
         remember_me: remember_me.value,
         email_address: emailInput.value, // pass the URL to the backend
@@ -180,10 +147,6 @@
           case 'Email already used':
               color = 'red'; 
               message = 'Email already used';
-              break;
-          case 'Incorrect date format':
-              color = 'dodgerblue';
-              message = 'Incorrect date format';
               break;
           case 'Incorrect email format':
               color = 'red';
@@ -254,13 +217,6 @@
         <label for="surnameInput">Surname*</label>
         <input required :class="{ wrong: !surnameInput }" autocomplete="off" placeholder="Enter your surname" id="surnameInput" name="surname" type="text" v-model="surnameInput">
 
-          <label for="birthdateInput">Birthdate*</label>
-          <div class="row-flex-wrapper">
-            <input required v-model="bdateDayInput"   class="birthdate-input" :class="{ wrong: !bdateCorrectDayInput }"   placeholder="DD"   type="number" name="bdateDay"   id="bdateDayInput">
-            <input required v-model="bdateMonthInput" class="birthdate-input" :class="{ wrong: !bdateCorrectMonthInput }" placeholder="MM"   type="number" name="bdateMonth" id="bdateMonthInput">
-            <input required v-model="bdateYearInput"  class="birthdate-input" :class="{ wrong: !bdateCorrectYearInput }"  placeholder="YYYY" type="number" name="bdateYear"  id="bdateYearInput">
-          </div>
-        
         <label for="remember_me">Remember me</label>
           <label class="switch">
             <input type="checkbox" id="remember_me" v-model="remember_me" true-value="true" false-value="false">

@@ -35,38 +35,6 @@
   const resultMessage = ref("");
   const resultColor = ref("");
 
-  const bdateDayInput = ref('')
-  const bdateMonthInput = ref('')
-  const bdateYearInput = ref('')
-
-  const bdateCorrectYearInput = computed(() => {
-    const year = new Date().getFullYear()
-    return (Math.floor(bdateYearInput.value) === bdateYearInput.value) && (year - bdateYearInput.value < 118) && (year - bdateYearInput.value > 8)
-  })
-
-  const bdateCorrectMonthInput = computed(() => {
-    return (Math.floor(bdateYearInput.value) === bdateYearInput.value) && (bdateMonthInput.value > 0) && (bdateMonthInput.value < 13)
-  })
-
-  const bdateCorrectDayInput = computed(() => {
-    if (bdateDayInput.value <= 0) return false
-
-    if (Math.floor(bdateYearInput.value) !== bdateYearInput.value) return false
-
-    if (bdateMonthInput.value === 2) {
-      return (!(bdateYearInput.value % 4) && (bdateYearInput.value % 100)) ? bdateDayInput.value < 29 : bdateDayInput.value < 30
-    }
-    if ((bdateMonthInput.value % 2 && bdateMonthInput.value < 8) || (!(bdateMonthInput.value % 2) && bdateMonthInput.value > 7)) {
-      return bdateDayInput.value < 32
-    } else {
-      return bdateDayInput.value < 31
-    }
-  })
-
-  const birthdateInput = computed(() => {
-    return `${bdateDayInput.value}/${bdateMonthInput.value}/${bdateYearInput.value}`
-  })
-
   // Functions
 
   function toggleDisplay (newstate) {
@@ -115,9 +83,6 @@
         username.value = data.login;
         first_name.value = data.first_name;
         last_name.value = data.surname;
-        bdateDayInput.value = data.birthdate.split('/')[0];
-        bdateMonthInput.value = data.birthdate.split('/')[1];
-        bdateYearInput.value = data.birthdate.split('/')[2];
         email_address.value = data.email_address;
         passwordInput.value = '';
         newPasswordInput.value = '';
@@ -164,7 +129,6 @@
         first_name: first_name.value,
         surname: last_name.value,
         login: username.value,
-        birthdate: birthdateInput.value,
         email_address: email_address.value // pass the URL to the backend
       })
     })
@@ -327,7 +291,6 @@
         <span>First Name</span> <span>{{first_name}}</span>
         <span>Last Name</span> <span>{{last_name}}</span>
         <span>Login</span> <span>{{username}}</span>
-        <span v-show="bdateDayInput">Birthdate</span> <span v-show="bdateDayInput">{{bdateDayInput}}/{{bdateMonthInput}}/{{bdateYearInput}}</span>
         <span v-show="email_address">Email Address</span> <span v-show="email_address">{{email_address}}</span>
       </div>
       <div class="row-flex-wrapper">
@@ -343,7 +306,6 @@
         <span>First Name</span> <span>{{first_name}}</span>
         <span>Last Name</span> <span>{{last_name}}</span>
         <span>Login</span> <span>{{username}}</span>
-        <span v-show="bdateDayInput">Birthdate</span> <span v-show="bdateDayInput">{{bdateDayInput}}/{{bdateMonthInput}}/{{bdateYearInput}}</span>
         <span v-show="email_address">Email Address</span> <span v-show="email_address">{{email_address}}</span>
 
         <label for="passwordInput">Old Password*</label>
@@ -378,7 +340,6 @@
         <span>First Name</span> <span>{{first_name}}</span>
         <span>Last Name</span> <span>{{last_name}}</span>
         <span>Login</span> <span>{{username}}</span>
-        <span v-show="bdateDayInput">Birthdate</span> <span v-show="bdateDayInput">{{bdateDayInput}}/{{bdateMonthInput}}/{{bdateYearInput}}</span>
         <span v-show="email_address">Email Address</span> <span v-show="email_address">{{email_address}}</span>
       </div>
       <label for="passwordInput">Password*</label>
@@ -404,13 +365,6 @@
         
         <label for="email_address">Email*</label>
         <input required :class="{ wrong: !email_address }" autocomplete="off" placeholder="Enter your email" type="email" name="email" id="email_address" v-model="email_address">
-
-        <label for="birthdateInput">Birthdate*</label>
-          <div class="row-flex-wrapper">
-            <input required v-model="bdateDayInput"   class="birthdate-input" :class="{ wrong: !bdateCorrectDayInput }"   placeholder="DD"   type="number" name="bdateDay"   id="bdateDayInput">
-            <input required v-model="bdateMonthInput" class="birthdate-input" :class="{ wrong: !bdateCorrectMonthInput }" placeholder="MM"   type="number" name="bdateMonth" id="bdateMonthInput">
-            <input required v-model="bdateYearInput"  class="birthdate-input" :class="{ wrong: !bdateCorrectYearInput }"  placeholder="YYYY" type="number" name="bdateYear"  id="bdateYearInput">
-          </div>
 
       </div>
       
