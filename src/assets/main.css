@@ -127,7 +127,6 @@ select:focus {
 input.wrong { border-color: var(--color-error); }
 input[readonly] { opacity: 0.75; }
 
-input[type=number].birthdate-input,
 input[type=number].sdate-input {
   width: calc(var(--input-width) / 3 - 0.25rem);
   padding-inline: 0.6em;
