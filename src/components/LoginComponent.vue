@@ -15,6 +15,7 @@
   const tooManyRequests = ref(false)
   const wrongCredentials = ref(false)
   const emailNotVerified = ref(false)
+  const serverError = ref(false)
 
   // Redirects to profile page if logged in
   async function redirectIfLoggedIn () {
@@ -68,20 +69,14 @@
       })
     })
     .then(async (response) => {
-      if (response.status === 429) {
-        tooManyRequests.value = true
+      tooManyRequests.value = response.status === 429
+      serverError.value = response.status >= 500
+      if (tooManyRequests.value || serverError.value) {
         wrongCredentials.value = false
+        emailNotVerified.value = false
         return null
       }
-      tooManyRequests.value = false
-      const reader = response.body.getReader()
-      return reader.read().then(({ done, value }) => {
-        if (done) {
-          reader.cancel()
-          return
-        }
-        return new TextDecoder('utf-8').decode(value)
-      })
+      return response.text()
     })
     .then((stringResponse) => {
       if (stringResponse === null) return
@@ -96,6 +91,12 @@
         wrongCredentials.value = true
       }
     })
+    .catch((err) => {
+      console.error(err)
+      serverError.value = true
+      wrongCredentials.value = false
+      emailNotVerified.value = false
+    })
   }
 
 </script>
@@ -108,6 +109,7 @@
       <span class="alert alert-red" v-show="wrongCredentials">Invalid credentials</span>
       <span class="alert alert-red" v-show="emailNotVerified">Please confirm your email address first (check your inbox)</span>
       <span class="alert alert-red" v-show="tooManyRequests">Too many attempts, please try again later</span>
+      <span class="alert alert-red" v-show="serverError">Server error, please try again</span>
       <div class="form-wrapper grid-wrapper">
           <label for="usernameInput">Username</label>
           <input :class="{ wrong: wrongCredentials }" required autocomplete="off" placeholder="Enter your username" id="usernameInput" name="username" type="text" v-model="usernameInput">
