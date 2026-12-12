@@ -169,7 +169,7 @@ router.beforeEach(async (to) => {
   } catch (err) {
     console.error(err)
   }
-  return { path: '/login' }
+  return { path: '/login', query: { redirect: to.fullPath } }
 })
 
 export default router

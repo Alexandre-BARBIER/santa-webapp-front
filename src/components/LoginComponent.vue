@@ -3,9 +3,15 @@
   import config from '@config/config.json';
   import { useRoute, useRouter } from 'vue-router'
 
-  // May use afterwards, so keep-it
   const route  = useRoute()
   const router = useRouter()
+
+  // Only follow in-app absolute paths: rejects external/protocol-relative URLs ("//host", "/\host") and loops back to /login
+  function safeRedirect (target) {
+    if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\')) return null
+    if (router.resolve(target).name === 'Login') return null
+    return target
+  }
 
   // Destructure the API IP and port from the configuration object
   const { ip, protocol } = config.api;
@@ -36,7 +42,7 @@
     })
     .then(async (json) => {
       if (json) {
-        await router.push(`/profile/${json?.user_id}`)
+        await router.push(safeRedirect(route.query.redirect) ?? `/profile/${json?.user_id}`)
         router.go(0)
       }
     })
